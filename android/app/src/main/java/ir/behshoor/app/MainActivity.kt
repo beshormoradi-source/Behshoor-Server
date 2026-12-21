@@ -1,6 +1,8 @@
 package ir.behshoor.app
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -52,7 +54,7 @@ fun BehshoorApp() {
             override fun onFailure(call: Call, e: IOException) { done(0, e.message ?: "خطای ارتباط") }
             override fun onResponse(call: Call, response: Response) {
                 val text = response.body?.string().orEmpty()
-                runOnUiThread { done(response.code, text) }
+                Handler(Looper.getMainLooper()).post { done(response.code, text) }
             }
         })
     }
