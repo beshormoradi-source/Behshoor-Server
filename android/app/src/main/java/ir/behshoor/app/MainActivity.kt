@@ -51,7 +51,7 @@ fun BehshoorApp() {
         if (body != null) builder.method(method, body.toString().toRequestBody(jsonType))
         else if (method != "GET") builder.method(method, ByteArray(0).toRequestBody(null))
         http.newCall(builder.build()).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) { done(0, e.message ?: "خطای ارتباط") }
+            override fun onFailure(call: Call, e: IOException) { Handler(Looper.getMainLooper()).post { done(0, e.message ?: "خطای ارتباط") } }
             override fun onResponse(call: Call, response: Response) {
                 val text = response.body?.string().orEmpty()
                 Handler(Looper.getMainLooper()).post { done(response.code, text) }
@@ -123,7 +123,7 @@ fun BehshoorApp() {
                     }
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                         Text(if(role=="manager")"مسیرها و وضعیت ارسال" else "مسیرهای قابل انتخاب",style=MaterialTheme.typography.titleMedium)
-                        TextButton(onClick={refresh}){Text("به‌روزرسانی")}
+                        TextButton(onClick={ { refresh() } }){Text("به‌روزرسانی")}
                     }
                     LazyColumn(Modifier.weight(1f)) {
                         items(routes) { r ->
