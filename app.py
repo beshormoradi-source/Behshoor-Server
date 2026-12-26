@@ -12,6 +12,17 @@ if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
 app.config["SQLALCHEMY_DATABASE_URI"] = db_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+# Render/PostgreSQL may close idle SSL connections. Validate pooled connections
+# before use and recycle them regularly so login commits do not reuse stale sockets.
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_pre_ping": True,
+    "pool_recycle": 240,
+    "pool_timeout": 30,
+    "pool_size": 5,
+    "max_overflow": 2,
+}
+if db_url.startswith("postgresql://"):
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"]["connect_args"] = {"connect_timeout": 10}
 db = SQLAlchemy(app)
 
 API_KEY = os.getenv("BEHSHOOR_API_KEY", "")
